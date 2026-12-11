@@ -1,5 +1,13 @@
 # Week 13 — Final Milestone / 最终里程碑
 
+The [Final Technical Brief and Postmortem](final-technical-brief.md), prepared on 11 December 2026,
+assesses baseline `652c067` and records the latest source/tag checks and evaluation limitations.
+It is a later addition and is not part of the existing `w13-final` snapshot.
+The milestone status and review below are retained as the 27 November record.
+
+[期末技术报告与复盘](final-technical-brief.md)基于 `652c067` 编写，包含最新代码／标签核对与评估边界。
+报告为后续新增材料，尚未包含在已有的 `w13-final` 版本中；下文保留 11 月 27 日的里程碑记录。
+
 ## Submission status / 提交状态
 
 - **Project / 项目:** Product Review Analysis & Issue Discovery / 商品评论分析与问题发现

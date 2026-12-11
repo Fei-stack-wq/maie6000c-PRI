@@ -1,0 +1,204 @@
+{
+  "checked_on": "2026-12-11",
+  "repository": "Fei-stack-wq/maie6000c-PRI",
+  "baseline_commit": "652c06782315d43e7c5769b3b48a8e5b1b15e54e",
+  "remote_refs_observed": {
+    "main": "652c06782315d43e7c5769b3b48a8e5b1b15e54e",
+    "refs/tags/w13-final": "652c06782315d43e7c5769b3b48a8e5b1b15e54e"
+  },
+  "publication_note": "The report is a later addition and is not contained in the existing w13-final tagged snapshot.",
+  "ci": {
+    "source": "GitHub Actions connector; queried push runs for the baseline SHA, then fetched job steps and logs.",
+    "run_id": 46011303439,
+    "job_id": 140547198448,
+    "url": "https://github.com/Fei-stack-wq/maie6000c-PRI/actions/runs/46011303439/job/140547198448",
+    "conclusion": "success",
+    "successful_steps": [
+      "Ruff",
+      "Alembic migration",
+      "Alembic downgrade/upgrade round-trip",
+      "Verify migration/model consistency",
+      "Frontend routing and CSV upload tests",
+      "Unit and integration tests"
+    ],
+    "selected_log_lines": [
+      "2026-11-27T13:56:02.9252528Z All checks passed!",
+      "2026-11-27T13:56:05.7960689Z No new upgrade operations detected.",
+      "2026-11-27T13:56:06.0451920Z # tests 26",
+      "2026-11-27T13:56:06.0452403Z # pass 26",
+      "2026-11-27T13:56:06.0452639Z # fail 0",
+      "2026-11-27T13:56:06.0453246Z # skipped 0",
+      "2026-11-27T13:56:58.0516104Z 474 passed, 2 warnings in 50.10s"
+    ],
+    "scope": "Historical CI execution checked during report preparation; not a new local full-suite run."
+  },
+  "not_rerun_for_this_report": [
+    "Complete Docker deployment",
+    "Clean-environment startup",
+    "Hosted-model inference",
+    "MiniLM pair scoring",
+    "Browser-based final demonstration"
+  ],
+  "evaluation_file_audit": {
+    "method": "Parse committed JSONL rows with the Python standard library; compare pair IDs, source review IDs and product IDs as sets. No embedding inference is performed.",
+    "files": {
+      "raw_reviews.jsonl": {
+        "rows": 100,
+        "sha256": "9b5b37cff3ae17dd5e45c62555d87c2d3538f49a301a5cd62181f63448e04832"
+      },
+      "pairs_llm.jsonl": {
+        "rows": 130,
+        "sha256": "7598efa8c5c1ab4357d44eb8caa0436e377b51a6765927c913ac35c949011409"
+      },
+      "pairs_calib.jsonl": {
+        "rows": 91,
+        "sha256": "f9add4915c72468ff1f4479d084640bda87d9de366f2aadbe0dd525174c2e971"
+      },
+      "pairs_test.jsonl": {
+        "rows": 39,
+        "sha256": "43d9e659be4c58d34991a41f166c235e3b215339dacc8b8632dd23fb7468a067"
+      },
+      "spotcheck_annotator2.jsonl": {
+        "rows": 20,
+        "sha256": "c0fb78c21c72d5e0e01d9c7cf21c44e10cc6e07495d0bb4b55cc756b86baf709"
+      }
+    },
+    "calibration": {
+      "positive_labels": 46,
+      "negative_labels": 45,
+      "unique_review_ids": 75,
+      "products": {
+        "bag-a": 30,
+        "earbud-e": 11,
+        "kettle-c": 10,
+        "lamp-f": 11,
+        "phone-b": 13,
+        "shirt-d": 16
+      }
+    },
+    "test": {
+      "positive_labels": 20,
+      "negative_labels": 19,
+      "unique_review_ids": 57,
+      "products": {
+        "bag-a": 9,
+        "earbud-e": 7,
+        "kettle-c": 4,
+        "lamp-f": 6,
+        "phone-b": 8,
+        "shirt-d": 5
+      }
+    },
+    "split_overlap": {
+      "pair_ids": 0,
+      "source_review_ids": 49,
+      "product_ids": 6
+    },
+    "full_pool_equals_union_of_split_pair_ids": true,
+    "label_methods": {
+      "cluster_from_source_review": 128,
+      "cluster_then_manual_relabel": 2
+    },
+    "second_annotator_completed": 0,
+    "interpretation": "The split is pair-disjoint but not review-disjoint or product-disjoint; reviewed status does not establish independent second annotation."
+  },
+  "historical_grouping_metrics": {
+    "source": "data/grouping_eval/EVAL_NOTES.md",
+    "record_date": "2026-11-22",
+    "backend": "sentence_transformers",
+    "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "thresholds": {
+      "t_main": 0.35,
+      "t_high": 0.55,
+      "top2_margin": 0.08
+    },
+    "calibration": {
+      "n": 91,
+      "accuracy": 0.8352,
+      "precision": 0.8163,
+      "recall": 0.8696,
+      "f1": 0.8421,
+      "false_positives": 9,
+      "false_negatives": 6
+    },
+    "test": {
+      "n": 39,
+      "accuracy": 0.7692,
+      "precision": 0.8235,
+      "recall": 0.7,
+      "f1": 0.7568,
+      "false_positives": 3,
+      "false_negatives": 6
+    },
+    "reconstructed_test_counts": {
+      "true_positives": 14,
+      "true_negatives": 16,
+      "false_positives": 3,
+      "false_negatives": 6
+    },
+    "scope": "Copied recorded metrics, with confusion counts reconstructed from labels/error totals; not rerun scores for the current runtime. Grouping/extraction policy changed after this experiment."
+  },
+  "changes_since_previous_defect_review": {
+    "review_baseline": "312cf4c53e9638a221c50e16378e9ea81baa9774",
+    "changed_paths": [
+      ".github/workflows/ci.yml",
+      "docs/adrs/001-database-choice.md",
+      "docs/adrs/002-background-processing.md",
+      "docs/adrs/003-ai-integration.md",
+      "docs/adrs/004-local-deployment.md",
+      "docs/adrs/README.md",
+      "templates/submissions/week13/README.md"
+    ],
+    "scope": "Only documentation and CI files changed; the three other reported diagnostics were not rerun in this report pass."
+  },
+  "isolated_rule_probe": {
+    "method": "Direct in-process call of services.ai.app.main.extract_issues with ExtractionRequest; no network or database writes.",
+    "python": "3.11.16",
+    "input": "质量很好，物流很快，穿着很舒适。",
+    "expected_meaning": "Positive review: good quality, fast delivery, comfortable to wear.",
+    "actual_output": {
+      "comment_id": "brief-positive-check",
+      "has_issue": "yes",
+      "issues": [
+        {
+          "confidence": null,
+          "category_id": "quality",
+          "description": "质量相关问题：质量很好，物流很快，穿着很舒适",
+          "evidence_text": "质量很好，物流很快，穿着很舒适"
+        },
+        {
+          "confidence": null,
+          "category_id": "logistics",
+          "description": "物流相关问题：质量很好，物流很快，穿着很舒适",
+          "evidence_text": "质量很好，物流很快，穿着很舒适"
+        },
+        {
+          "confidence": null,
+          "category_id": "usability",
+          "description": "使用体验相关问题：质量很好，物流很快，穿着很舒适",
+          "evidence_text": "质量很好，物流很快，穿着很舒适"
+        }
+      ],
+      "model_version": "rule-baseline-2",
+      "prompt_version": "v1",
+      "category_version": "v1",
+      "schema_version": "1",
+      "source": null,
+      "fallback_reason": null,
+      "llm_attempts": 0
+    },
+    "finding": "Rule helper returns has_issue=yes with quality, logistics and usability issues for this positive review."
+  },
+  "publication_preflight": {
+    "remote_main_before_report": "d6e3abc1488898ddf21691f61c78ed5fd708ec0b",
+    "assessment_baseline_and_existing_w13_final": "652c06782315d43e7c5769b3b48a8e5b1b15e54e",
+    "changed_paths_since_assessment_baseline": [
+      "templates/submissions/final-technical-brief-template.md",
+      "templates/submissions/week03-README-template.md",
+      "templates/submissions/week04-README-template.md",
+      "templates/submissions/week07-README-template.md",
+      "templates/submissions/week13-README-template.md"
+    ],
+    "finding": "Five obsolete Markdown templates were removed; application code, tests and evaluated datasets are unchanged."
+  }
+}
