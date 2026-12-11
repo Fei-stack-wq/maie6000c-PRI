@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 
 from services.api.app.reviews.commands import conflict, receipt
 from services.api.app.reviews.issue_workflow import (
-    as_workflow, evidence_rows, get_issue, issue_snapshot, issue_token,
+    as_workflow, evidence_rows, get_issue, issue_snapshot, issue_token, linked_comment_ids,
 )
 from services.api.app.reviews.manual import normalize_title
 from services.api.app.reviews.reassign import snapshot
@@ -101,9 +101,7 @@ def lock_groups(db, ids, extra_categories=()):
     scope = tuple(metadata[0][1:4])
     if any(tuple(m[1:4]) != scope for m in metadata):
         conflict("scope_mismatch")
-    comment_ids = set(db.execute(select(CommentIssue.comment_id).where(
-        CommentIssue.issue_id.in_(ids),
-    )).scalars())
+    comment_ids = linked_comment_ids(db, ids)
     locked_ids = set(db.execute(select(Comment.id).where(Comment.id.in_(comment_ids)).order_by(
         Comment.id,
     ).with_for_update()).scalars())
@@ -149,7 +147,7 @@ def restructure(db, source_id, payload, operator, operation):
     )
     if saved := receipt(db, payload.request_id, fingerprint, IssueStructureRead):
         return saved
-    if {row[1].id for rows in rows_by_id.values() for row in rows} != locked_ids:
+    if linked_comment_ids(db, ids) != locked_ids:
         conflict("issue_changed")
     source, rows = groups[source_id], rows_by_id[source_id]
     if payload.expected_token != issue_token(source, rows):

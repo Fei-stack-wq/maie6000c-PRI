@@ -9,6 +9,8 @@ Review text, evidence, titles and human notes retain their original language.
 
 The upload page offers the CSV template and Chinese (50 reviews) / English (60 reviews)
 test downloads. Files are bundled under `test-data/`; downloading does not import them.
+Confirmed uploads release their request key, so a deliberate repeat creates a new batch.
+An unconfirmed network retry keeps the same key, including across a page refresh.
 See [sample sources](test-data/README.txt) for provenance and test identifiers.
 
 | Page | Use |
@@ -36,6 +38,7 @@ The UI uses plain HTML/CSS/JavaScript and same-origin APIs. No frontend build or
 | `product-routes.js` | Refreshable routes and scope filters |
 | `scope-filter.js`, `workbench-ui.js` | Complete catalogs, dependent selection and bilingual helpers |
 | `scope-pages.js`, `scope.css` | Comment cards and the hierarchical issue board |
+| `batch-upload.js` | UTF-8 file preparation and upload request-key lifecycle |
 | `batch-pages.js`, `batch-actions.js` | Upload/progress, stop, recycle/restore/purge and imported records |
 | Existing review modules | Audited decisions, corrections, manual evidence and issue actions |
 | `i18n.js`, `i18n-en.js` | Existing UI translation; dynamic review content is never scanned for translation |
@@ -51,6 +54,7 @@ Run `node --test tests/frontend/*.cjs` for the frontend checks.
 
 上传页提供 CSV 示例、中文50条和英文60条测试集下载。文件随项目保存在 `test-data/`，
 下载不会自动导入；来源和测试编号说明见[样本说明](test-data/README.txt)。
+上传收到明确结果后释放请求编号，主动再次上传建立新批次；网络结果未确认时继续复用编号，刷新后重试也一样。
 
 | 页面 | 用途 |
 | --- | --- |

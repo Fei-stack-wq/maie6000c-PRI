@@ -37,6 +37,7 @@ Stop keeps completed analyses and cancels unfinished records. Trash hides only t
 - [Human review](docs/human-review.md): decisions, evidence, concurrency and workflow contracts.
 - [Frontend](frontend/README.md): routes and using the integrated workbench.
 - [Progress](docs/progress.md): integrated state and verification scope.
+- [Week 13](templates/submissions/week13/README.md): the team’s milestone record and final technical brief.
 - [Week 07 record](templates/submissions/week07/README.md): historical midterm material.
 
 The original static design is retained at `/ui/legacy/`; `/ui/mock.html` forwards there. The previous read-only frontend is archived at `/ui/previous/`. Only the integrated workbench is the default entry.
@@ -84,6 +85,7 @@ We used ChatGPT to improve and polish the documentation and to assist with code 
 - [人工复核](docs/human-review.md)：决定、证据、并发与流程契约。
 - [前端说明](frontend/README.md)：整合工作台的页面和用法。
 - [开发进度](docs/progress.md)：整合状态与验证范围。
+- [Week 13](templates/submissions/week13/README.md)：小组里程碑记录及期末技术简报。
 - [Week 07 记录](templates/submissions/week07/README.md)：历史期中材料。
 
 原静态设计保留在 `/ui/legacy/`，`/ui/mock.html` 跳转至该预览。上次只读前端归档在 `/ui/previous/`。默认入口只运行整合工作台。

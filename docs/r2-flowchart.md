@@ -1,5 +1,9 @@
 # R2 Function Flow / R2 函数流程图
 
+Historical R2/model-integration diagram. Current batch, grouping and frontend behavior: [architecture](architecture.md).
+
+历史 R2／模型接入流程图。当前批次、归组及前端行为见[系统架构](architecture.md)。
+
 ## English
 
 Nodes contain file/function names; conditions are written on the edges. Green shows normal
@@ -12,7 +16,7 @@ and falls back to the earliest same-category group on failure. The original prod
 is not connected; the midterm demo reads persisted results separately.
 
 [English Mermaid source](r2-flowchart.en.mmd). The saved
-[zoomable view](r2-flowchart.html) and [SVG](r2-flowchart.svg) are archived Week 07 rule-only diagrams; the inline Mermaid below shows the current model path.
+[zoomable view](r2-flowchart.html) and [SVG](r2-flowchart.svg) are archived Week 07 rule-only diagrams; the inline Mermaid below retains the earlier model-integration path.
 
 ```mermaid
 flowchart TB

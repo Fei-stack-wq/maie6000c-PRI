@@ -1,6 +1,6 @@
 # Development Progress / 开发进度
 
-## English — integrated state, 27 November 2026
+## English — integrated state, 11 December 2026
 
 `integrate_v1` includes CSV ingestion, model extraction with three attempts before rule fallback,
 semantic grouping, human review and the bilingual workbench. Each upload has its own review
@@ -24,11 +24,13 @@ unchanged. Older outputs without confidence remain pending; missing historical b
 are flagged rather than reconstructed. Verification results are recorded in
 [integration verification](integrate-v1-verification.md).
 
+Current verification records 497 Python and 32 frontend tests passed, including PostgreSQL checks and isolated service/restart validation. The [Week 13 record](../templates/submissions/week13/README.md) describes the current local system; the [technical brief](../templates/submissions/week13/final-technical-brief.md) retains its assessment of baseline `652c067`.
+
 Remaining work includes representative analysis-quality evaluation, required real-platform
 adapters and operator-driven failed-job replay. Extraction still permits one issue per category
 per review. Automated tests establish workflow behavior, not accuracy on every possible review.
 
-## 中文——2026 年 11 月 27 日整合状态
+## 中文——2026 年 12 月 11 日整合状态
 
 `integrate_v1` 包含 CSV 导入、最多三次尝试后回退规则的模型提取、语义归组、人工复核和
 中英文工作台。每次上传分别保存评论、分析结果和问题组；不同批次出现相同来源编号也互不覆盖。
@@ -46,6 +48,8 @@ per review. Automated tests establish workflow behavior, not accuracy on every p
 拆分与类别整理，不重新调用模型；人工复核过的组保持原样。旧结果没有置信度时继续待确认，
 旧版没有保存下来的历史批次记录会标注缺失，不凭空补造。检查结果见
 [整合验证记录](integrate-v1-verification.md)。
+
+当前验证记录为 497 项 Python、32 项前端测试通过，包含 PostgreSQL 专项及独立服务／重启检查。[Week 13 记录](../templates/submissions/week13/README.md)描述当前本地系统；[技术简报](../templates/submissions/week13/final-technical-brief.md)保留对基线 `652c067` 的评估。
 
 后续仍包括代表性分析质量评测、需要的真实平台接口和人工发起失败任务重放。提取器目前每条
 评论每个类别最多一个问题。自动测试验证流程行为，不代表能够正确判断所有评论。

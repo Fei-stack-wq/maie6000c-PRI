@@ -51,3 +51,57 @@ unreviewed groups using saved data. Evidence and original review text remain the
 测试使用独立 PostgreSQL 数据库，原数据库备份保存在仓库外。浏览器检查没有删除任何原有批次。
 旧输出没有置信度时继续待确认，旧版未保留完整的历史导入会显示提示。历史整理只根据保存数据
 调整符合条件、未经人工复核的组；人工核查仍以原文及证据为依据。
+
+## Current implementation verification / 当前系统验证
+
+### English
+
+Date: 11 December 2026. Local branch: `integrate_v1`.
+
+- Legacy regrouping handles duplicate memberships, including archived suggestions, without
+  losing analysis or membership history or blocking API startup.
+- A confirmed upload releases its request key. A later upload creates a new batch, including
+  after stopping or trashing the earlier batch. An unconfirmed network retry keeps its key.
+- Group follow-up and split operations compare the same membership set that was locked.
+  Restored batches retain human decisions and history; cancelled records stay hidden from result lists.
+- Chinese keyword fallback skips clear positive clauses and negated defects while retaining
+  complaints in mixed reviews and later occurrences. Rule analysis still has language limits.
+
+| Check | Actual result |
+| --- | --- |
+| Python unit/integration | 497 passed, including SQLite/PostgreSQL regressions and concurrency checks |
+| Frontend | 32 Node tests passed, including upload success, rejection, uncertain network results and navigation during submission |
+| Live services | CSV import, Worker analysis, local MiniLM grouping, human acceptance/follow-up, stop, trash/restore and batch-scoped deletion passed |
+| Boundary cases | Duplicate-history startup, repeat uploads after stop/trash, Chinese positive and mixed reviews, and English delivery analysis passed |
+| Restart/schema | API/Worker restart preserved review text, results, decisions and history; `alembic check` found no schema changes |
+| Code checks | Ruff, JavaScript syntax and Git whitespace checks passed |
+
+Live checks used an isolated PostgreSQL database, keyword extraction and the local semantic
+model. Provider retry/fallback behavior was covered by controlled tests. Existing project data
+and the private `.env` were not modified. The complete 497/32 suites were run against the local
+`integrate_v1` implementation. [Week 13](../templates/submissions/week13/README.md) describes this
+system state; the technical brief and original report evidence assess their stated earlier baseline.
+
+### 中文
+
+日期：2026 年 12 月 11 日；本地分支：`integrate_v1`。
+
+- 历史归组能处理重复关联，包括已归档的建议，不丢失分析与关联历史，也不再因此阻断 API 启动。
+- 上传收到明确结果后释放请求编号。之后再次上传会建立新批次，包括原批次已停止或移入回收站的情况；
+  网络结果未确认时重试仍复用原编号。
+- 问题组跟进、拆分使用与加锁阶段一致的关联范围核对；恢复保留人工决定和历史，取消记录不出现在结果列表。
+- 中文关键词备用分析会跳过明确好评及否定故障的表达，同时保留混合评论和后文中的真实问题。
+  规则分析仍存在语言理解边界。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| Python 单元／集成 | 497 项通过，包含 SQLite／PostgreSQL 回归及并发检查 |
+| 前端 | 32 项 Node 测试通过，包含上传成功、拒收、网络结果不明及提交期间离开页面 |
+| 真实服务 | CSV 导入、Worker 分析、本地 MiniLM 归组、人工确认／跟进、停止、回收站／恢复及按批次删除通过 |
+| 边界场景 | 历史关联重复时启动、停止／回收站后重新上传、中文好评及混合评论、英文物流分析通过 |
+| 重启／数据库 | API／Worker 重启后原文、结果、人工决定及历史一致；`alembic check` 未发现结构差异 |
+| 代码检查 | Ruff、JavaScript 语法及 Git 空白检查通过 |
+
+真实服务检查使用独立 PostgreSQL 数据库、关键词提取与本地语义模型；大模型接口的重试和回退由控制测试覆盖。
+没有修改项目已有数据及私有 `.env`。完整的 497／32 项测试对应本地 `integrate_v1` 实现。
+[Week 13](../templates/submissions/week13/README.md)说明当前系统状态；技术简报及原始报告证据对应其中注明的较早基线。

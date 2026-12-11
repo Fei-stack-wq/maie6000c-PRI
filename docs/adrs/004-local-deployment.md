@@ -40,8 +40,8 @@ It is the local deployment mechanism, not a high-availability production platfor
   a live provider call or the complete business workflow succeeds.
 - Docker resources and initial network downloads are required; the AI image can be slow to build.
 - Retaining the named volume preserves database state; deleting it removes that protection.
-- Migration or legacy-repair failure prevents API startup. The known legacy-regrouping defect
-  therefore remains a release concern.
+- Startup repair reconciles duplicate memberships and retains evidence/history. Migration
+  or other repair errors still prevent API startup.
 - Containerization improves environment consistency but is not proof of exact build reproducibility:
   the current build also downloads dependencies and model weights. Clean-environment rehearsal
   and recorded verification are still required.
@@ -52,7 +52,7 @@ It is the local deployment mechanism, not a high-availability production platfor
 命名数据卷保留数据库，健康检查和依赖顺序辅助启动，PowerShell 脚本简化本地操作。
 相比手工配置，环境更一致；相比 Kubernetes，更适合单机课程演示。
 代价是 Docker 资源、首次构建和下载成本；健康检查不等于业务验证，
-迁移或旧数据整理失败仍会阻断启动，最终仍需全新环境演练。
+启动整理处理重复关联并保留证据和历史；迁移或其他整理错误仍会阻断启动，最终仍需全新环境演练。
 
 ## References
 

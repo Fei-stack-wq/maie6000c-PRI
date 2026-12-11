@@ -23,5 +23,14 @@
     try { sessionStorage.setItem(storageKey, key); } catch (_) { /* memory fallback */ }
     return {...body, idempotency_key: key};
   }
-  window.BatchUpload = {prepare};
+  function complete(payload) {
+    for (const [storageKey, key] of keys) {
+      if (key !== payload.idempotency_key) continue;
+      keys.delete(storageKey);
+      try {
+        if (sessionStorage.getItem(storageKey) === key) sessionStorage.removeItem(storageKey);
+      } catch (_) { /* In-memory requests can still complete without storage. */ }
+    }
+  }
+  window.BatchUpload = {prepare, complete};
 })();
