@@ -10,6 +10,7 @@ from time import perf_counter
 from fastapi import FastAPI, HTTPException, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
+from services.ai.app.chinese import find_keyword_complaint
 from services.ai.app.english import find_issue, no_issue_verdict
 from services.ai.app.grouping import EmbedderUnavailable, suggest_group_assignment
 from services.ai.app.llm import LlmError, call_llm_extraction
@@ -38,7 +39,7 @@ EXTRACTION_LATENCY = Histogram("ai_extraction_duration_seconds", "Extraction dur
 MODEL_VERSION = "rule-baseline-2"
 PROMPT_VERSION = "v1"
 
-# Keywords per category; the first match in the body becomes the evidence.
+# Keywords per category; the first eligible match supplies verbatim evidence.
 KEYWORDS: dict[str, tuple[str, ...]] = {
     "quality": ("拉链", "开线", "掉色", "破", "坏", "卡住", "拉不上", "做工", "质量", "断裂"),
     "logistics": ("物流", "快递", "发货", "包裹", "配送", "到货", "慢"),
@@ -84,8 +85,8 @@ def _evidence_at(body: str, start: int, end: int) -> str:
 
 
 def _find_evidence(body: str, keyword: str) -> str | None:
-    index = body.find(keyword)
-    return None if index < 0 else _evidence_at(body, index, index + len(keyword))
+    span = find_keyword_complaint(body, keyword)
+    return None if span is None else _evidence_at(body, *span)
 
 
 def extract_issues(payload: ExtractionRequest) -> ExtractionResult:

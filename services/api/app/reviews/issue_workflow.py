@@ -132,6 +132,13 @@ def evidence_page(db, issue_id, limit, offset):
     ) for row in rows], total=total, limit=limit, offset=offset)
 
 
+def linked_comment_ids(db, issue_ids):
+    # Lock/compare the same complete membership set. Displayed evidence may
+    # intentionally exclude cancelled reviews after a batch stop or restore.
+    return set(db.scalars(select(CommentIssue.comment_id).where(
+        CommentIssue.issue_id.in_(issue_ids))))
+
+
 def lock_context(db, issue_id):
     # Never lock Issue and then wait for Comment: Worker/import/review use the opposite order.
     metadata = db.execute(select(
@@ -139,9 +146,7 @@ def lock_context(db, issue_id):
     ).where(Issue.id == issue_id)).one_or_none()
     if metadata is None:
         raise HTTPException(404, detail={"code": "issue_not_found"})
-    ids = set(db.execute(select(CommentIssue.comment_id).where(
-        CommentIssue.issue_id == issue_id,
-    )).scalars())
+    ids = linked_comment_ids(db, [issue_id])
     locked_ids = set(db.execute(select(Comment.id).where(Comment.id.in_(ids)).order_by(
         Comment.id,
     ).with_for_update()).scalars())
@@ -161,7 +166,7 @@ def act(db, issue_id: str, payload: IssueWorkflowRequest, operator: str):
     issue, rows, locked_ids = lock_context(db, issue_id)
     if saved := receipt(db, payload.request_id, fingerprint, IssueWorkflowActionRead):
         return saved
-    if {row[1].id for row in rows} != locked_ids:
+    if linked_comment_ids(db, [issue_id]) != locked_ids:
         # A different comment may have joined while we acquired the parent locks.
         conflict("issue_changed")
     if payload.expected_token != issue_token(issue, rows):

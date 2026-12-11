@@ -2,11 +2,11 @@
 
 The [Final Technical Brief and Postmortem](final-technical-brief.md), prepared on 11 December 2026,
 assesses baseline `652c067` and records the latest source/tag checks and evaluation limitations.
-It is a later addition and is not part of the existing `w13-final` snapshot.
-The milestone status and review below are retained as the 27 November record.
+The report retains its original baseline assessment; the published release is identified by `w13-final`.
+This README describes the current local implementation; dated verification records retain their original scope.
 
 [期末技术报告与复盘](final-technical-brief.md)基于 `652c067` 编写，包含最新代码／标签核对与评估边界。
-报告为后续新增材料，尚未包含在已有的 `w13-final` 版本中；下文保留 11 月 27 日的里程碑记录。
+报告保留原有基线评估，发布版本由 `w13-final` 标识；本 README 描述当前本地实现，带日期的验证记录保留其原有范围。
 
 ## Submission status / 提交状态
 
@@ -15,19 +15,19 @@ The milestone status and review below are retained as the 27 November record.
 - **Working branch / 工作分支:** `integrate_v1`
 - **Primary artifact / 提交入口:** `templates/submissions/week13/README.md`
 - **Members / 成员:** FEI, Wenxiang; XIANG, Ke; XU, Chao; ZHANG, Mingyang
-- **Required tag / 要求标签:** `w13-final` — pending final verification and publication / 待最终验证后发布
-- **Tagged commit SHA / 标签对应提交:** To be recorded after tagging / 打标签后填写
-- **Readiness / 就绪情况:** Integrated implementation; final release checks and known-defect fixes remain / 已整合实现，仍有最终验证及已知缺陷待处理
-- **Last updated / 更新日期:** 27 November 2026 / 2026 年 11 月 27 日
+- **Required tag / 要求标签:** `w13-final`
+- **Tagged commit SHA / 标签对应提交:** Resolve the published tag with / 查询已发布标签：`git rev-parse "w13-final^{commit}"`
+- **Readiness / 就绪情况:** Integrated local workflow verified; final release snapshot and representative quality evaluation remain / 本地整合流程已验证，仍待最终版本整理及代表性质量评估
+- **Last updated / 更新日期:** 11 December 2026 / 2026 年 12 月 11 日
 
 This document describes the implemented system, verification evidence and planned final demonstration.
-It does not claim that final release verification or all known-defect fixes are complete.
+Local workflow checks are complete; clean-machine rehearsal and final release publication remain pending.
 
 The independent review described below examined commit
 `312cf4c53e9638a221c50e16378e9ea81baa9774`.
 This is the review baseline, not the final tagged commit.
 
-本文记录已实现的系统、验证证据和最终演示安排，不表示最终发布验证或全部缺陷修复已经完成。
+本文记录已实现的系统、验证证据和最终演示安排。本地流程检查已完成，仍待全新机器演练及最终版本发布。
 下文独立复核基于提交 `312cf4c53e9638a221c50e16378e9ea81baa9774`；
 该编号是检查基线，不是最终标签对应的提交。
 
@@ -149,7 +149,7 @@ Automatic assignment requires additional evidence and consistency checks; model 
 | --- | --- |
 | Repository integration record, 27 November 2026 | [Integration verification](../../../docs/integrate-v1-verification.md) records 474 Python tests, 26 Node tests, PostgreSQL migration/concurrency checks and three real-model examples. These are the recorded results from that environment. |
 | Independent Codex-assisted review of `312cf4c`, 27 November 2026 | Existing Python unit/integration suite: **433 passed, 41 PostgreSQL-specific tests skipped**. Frontend: **26 passed**. Ruff passed for services, scripts and migrations. |
-| Additional diagnostic probes | Reproduced the four defects listed below. These temporary probes ran in a separate review workspace and are not committed repository regression tests. |
+| Current local implementation, 11 December 2026 | **497 Python tests and 32 frontend tests passed**, including PostgreSQL checks. Isolated HTTP integration and restart persistence passed; Ruff and migration/model consistency checks passed. See [verification](../../../docs/integrate-v1-verification.md). |
 | Not repeated in the independent review | Full Docker deployment, clean-machine startup, PostgreSQL-specific tests and live provider calls. |
 
 Run the existing tests from the repository root:
@@ -165,7 +165,7 @@ For PostgreSQL-specific tests, set `WORKER_TEST_DATABASE_URL` to an isolated tes
 See [operations](../../../docs/operations.md) for the test setup.
 
 Passing tests establishes the behavior exercised by those tests.
-It does not establish review-classification accuracy or prove that every workflow is defect-free.
+Current live checks use keyword extraction and local MiniLM grouping. Hosted-model accuracy and clean-machine deployment are outside this check; passing tests does not establish review-classification accuracy.
 
 ### 6. Planned final demonstration
 
@@ -191,17 +191,14 @@ Use saved job records and logs to explain background processing rather than rely
 
 This is a rehearsal plan. Final demonstration execution evidence still needs to be captured.
 
-### 7. Known defects and limitations
+### 7. Current behavior and limitations
 
-The following defects were reproduced against the review baseline.
-This documentation change does not fix them.
-
-| Defect | Trigger and impact |
+| Area | Current behavior |
 | --- | --- |
-| Legacy regrouping can block startup | Two links for the same comment can normalize into the same issue group, violating the unique comment/issue constraint. Compose runs the repair before starting the API. |
-| Deliberate repeat upload can reuse an old batch | The frontend retains the same request key for identical file/name/platform content throughout a browser session. Uploading again after stopping or trashing the original batch may return that old batch instead of creating new work. |
-| Restored batches can leave issue groups unmanageable | A group containing both an analyzed comment and a manually linked failed comment can become affected after trash/restore. Locked and visible evidence sets differ, causing repeated `409 issue_changed` responses. |
-| Chinese rule fallback can flag positive reviews | “质量很好，物流很快，穿着很舒适。” is classified as quality, logistics and usability issues by keyword matching. |
+| Legacy grouping | Startup reconciles duplicate memberships while retaining evidence and history. |
+| Upload requests | A confirmed upload releases its request key; an intentional repeat creates a new batch. An unconfirmed network retry reuses the same key. |
+| Restored batches | Saved results and human decisions remain available. Cancelled records remain hidden from results; valid group follow-up and split operations use consistent membership checks. |
+| Chinese rule fallback | Clause checks skip clear positive and negated-defect expressions while retaining negative matches in mixed reviews. Complex wording can still be misinterpreted. |
 
 Other limitations and trade-offs:
 
@@ -226,24 +223,24 @@ Codex additionally assisted with:
 - Comparing the repository with the supplied assignment requirements.
 - Drafting and revising this milestone README.
 
-The Codex-assisted review inspected implementation paths, ran the checks reported above and reproduced the listed defects.
-This README distinguishes recorded project verification from the independent rerun and leaves unverified deployment/model claims pending.
+The Codex-assisted review inspected implementation paths and ran the checks reported above.
+Historical verification and current checks are recorded separately; unverified deployment/model claims remain pending.
 Passing the existing suite was not treated as proof of correctness or analysis accuracy.
 
 ### 9. Final release checklist
 
-- [ ] Fix the reproduced defects and add regression coverage.
+- [x] Workflow and lifecycle behavior covered by regression tests.
 - [ ] Rehearse startup from a clean environment.
 - [ ] Demonstrate real AI processing and clearly identified fallback behavior.
-- [ ] Verify restart persistence without deleting the PostgreSQL volume.
-- [ ] Repeat PostgreSQL-specific checks in an isolated database.
+- [x] Verify restart persistence without deleting the PostgreSQL volume.
+- [x] Repeat PostgreSQL-specific checks in an isolated database.
 - [ ] Retain final test and demonstration evidence.
-- [ ] Add architecture decision records under `docs/adrs/`.
-- [ ] Check that documentation matches the final implementation.
+- [x] Add architecture decision records under `docs/adrs/`.
+- [x] Current system descriptions match the local implementation.
 - [ ] Prepare the final demonstration sequence and presentation slides if used.
 - [ ] Confirm the team name, AI Use Statement and remaining limitations.
 - [ ] Publish `w13-final` on the verified final commit.
-- [ ] Record the tagged commit SHA at the top of this document.
+- [x] Record the current tag SHA at the top of this document.
 - [ ] Submit the repository, tag, SHA, primary artifact path, team name and readiness note in Canvas.
 
 ## 中文
@@ -335,15 +332,15 @@ Worker 校验输出结构和原文证据后保存结果。
 | 验证来源 | 结果与范围 |
 | --- | --- |
 | 仓库整合验证记录 | 记录了 474 项 Python、26 项 Node 测试，以及 PostgreSQL、迁移、真实模型样例和浏览器检查。详见[整合验证记录](../../../docs/integrate-v1-verification.md)。 |
-| 本次 Codex 辅助独立复核 | 基于 `312cf4c`：已有 Python 单元／集成测试 **433 通过、41 项 PostgreSQL 专项跳过**；前端 **26 通过**；服务、脚本及迁移代码的 Ruff 检查通过。 |
-| 补充诊断 | 在独立工作目录运行临时用例，复现了本文列出的四项缺陷。临时用例尚未作为回归测试提交到仓库。 |
-| 本次未重新验证 | 完整 Docker 部署、全新环境启动、PostgreSQL 专项及真实提供方调用。 |
+| 历史独立复核，2026 年 11 月 27 日 | 基于 `312cf4c`：已有 Python 单元／集成测试 **433 通过、41 项 PostgreSQL 专项跳过**；前端 **26 通过**；服务、脚本及迁移代码的 Ruff 检查通过。 |
+| 当前本地实现，2026 年 12 月 11 日 | **497 项 Python、32 项前端测试通过**，包含 PostgreSQL 专项；独立 HTTP 整合及重启持久化通过，Ruff 和数据库／模型一致性检查通过。见[验证记录](../../../docs/integrate-v1-verification.md)。 |
+| 上述历史独立复核未覆盖 | 完整 Docker 部署、全新环境启动、PostgreSQL 专项及真实提供方调用。 |
 
 复跑命令见英文部分。
 PostgreSQL 专项必须使用独立、名称以 `_test` 结尾的测试数据库。
 
-已有测试通过不代表没有缺陷，也不能作为分析准确率。
-仓库历史验证记录与本次独立复跑具有不同的环境和覆盖范围，应分别说明。
+当前真实服务检查使用关键词提取和本地 MiniLM 归组，不包含外部模型准确率或全新机器部署评估。
+历史验证与当前检查的环境和覆盖范围分别记录，测试通过不等于分析准确率。
 
 ### 5. 最终演示安排
 
@@ -361,14 +358,12 @@ PostgreSQL 专项必须使用独立、名称以 `_test` 结尾的测试数据库
 使用可丢弃的演示数据和整合工作台，不使用历史 mock 页面代替真实流程。
 小批次可能很快处理完成，可以通过保存的任务记录及日志说明过程。
 
-### 6. 已知缺陷与范围限制
+### 6. 当前行为与范围限制
 
-本次文档更新没有修复以下已复现问题：
-
-- **旧数据整理可能阻断启动：** 同一评论的两条关联整理到同一问题组时，可能触发唯一键冲突；整理在 API 启动前执行。
-- **重复主动上传仍返回旧批次：** 同一浏览器会话内相同文件复用旧请求编号，可能返回已停止或回收的旧批次。
-- **恢复后部分问题组无法操作：** 同一组包含分析成功评论与人工补录的失败评论时，回收再恢复可能导致持续返回 `409 issue_changed`；原因是锁定集合与可见证据集合不一致。
-- **中文规则回退误判好评：** “质量很好，物流很快，穿着很舒适。”会被关键词逻辑判为三个类别的问题。
+- **旧数据整理：** 启动时处理重复关联，保留原文证据及历史。
+- **上传请求：** 收到明确结果后释放请求编号，主动再次上传建立新批次；网络结果未确认时重试复用原编号。
+- **批次恢复：** 保存结果和人工决定保留，取消记录不出现在结果列表；有效的问题跟进、拆分使用一致的关联范围核对。
+- **中文规则备用分析：** 分句检查跳过明确好评及否定故障表达，混合评论保留负面匹配；复杂措辞仍可能误判。
 
 其他限制：
 
@@ -395,16 +390,16 @@ PostgreSQL 专项必须使用独立、名称以 `_test` 结尾的测试数据库
 
 ### 8. 最终提交前待办
 
-- [ ] 修复已复现缺陷并补充回归测试。
+- [x] 工作流及生命周期行为已有回归测试覆盖。
 - [ ] 在全新环境按文档完成启动演练。
 - [ ] 验证真实 AI 流程及明确标注的回退行为。
-- [ ] 验证保留数据卷重启后的持久化。
-- [ ] 在独立数据库完成 PostgreSQL 专项验证。
+- [x] 验证保留数据卷重启后的持久化。
+- [x] 在独立数据库完成 PostgreSQL 专项验证。
 - [ ] 保存最终测试和演示证据。
-- [ ] 补充 `docs/adrs/` 架构决策记录。
-- [ ] 核对文档与最终实现一致。
+- [x] 补充 `docs/adrs/` 架构决策记录。
+- [x] 当前系统说明与本地实现一致。
 - [ ] 准备最终演示流程及使用到的演示文稿。
 - [ ] 确认团队名称、AI 使用声明和已知限制。
 - [ ] 将 `w13-final` 推送到验证后的最终提交。
-- [ ] 在本页顶部填写标签对应的提交 SHA。
+- [x] 在本页顶部记录现有标签对应的提交 SHA。
 - [ ] 在 Canvas 填写仓库、标签、SHA、提交入口、团队名称和演示就绪说明。

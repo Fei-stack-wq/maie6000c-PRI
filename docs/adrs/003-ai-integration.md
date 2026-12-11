@@ -45,8 +45,8 @@ evidence and consistency checks. Human decisions and issue follow-up have separa
   provider key for grouping, but require model downloads and runtime memory.
 - Evidence and provenance make results inspectable; quotation matching does not prove semantic correctness.
 - External extraction introduces network, cost and review-text privacy considerations.
-- Rules are a degraded fallback, not equivalent model quality. Chinese positive-review false
-  positives remain a known limitation.
+- Rules use clause checks for clear positive and negated-defect expressions, but coverage
+  remains limited; complex wording can still be misinterpreted.
 - Thresholds are operational rules, not calibrated accuracy guarantees. Representative labelled
   evaluation is still required; extraction currently permits at most one issue per category per review.
 
@@ -56,7 +56,7 @@ evidence and consistency checks. Human decisions and issue follow-up have separa
 提取使用可配置的 OpenAI-compatible 接口，归组使用本地语义模型，结果保存前校验结构及原文证据，
 并记录来源、版本和回退信息。不确定结果及规则回退保持待确认，人工决定单独保存。
 该方案兼顾配置灵活性、证据可追溯和人工纠正，但仍有模型下载、外部调用成本、隐私及误判问题；
-关键词回退和阈值不能替代质量评测。
+规则包含明确好评及否定故障的分句检查，但覆盖有限；关键词回退和阈值不能替代质量评测。
 
 ## References
 

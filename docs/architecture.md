@@ -37,7 +37,8 @@ product and source review ID, but uniqueness also includes `batch_id`. Uploading
 again creates an independent occurrence and analysis job. A changed review in batch B never
 replaces batch A's text, decisions or results. Within one batch, repeated source IDs share one
 occurrence; changed text retains revision history. Replaying the same idempotency key and payload
-returns the existing batch rather than importing again.
+returns the existing batch rather than importing again. The browser releases that key after a confirmed
+upload result; an intentional later upload uses a new key, while an uncertain network retry retains it.
 
 ```mermaid
 erDiagram
@@ -129,6 +130,9 @@ each category lane loads additional entries separately. Cancelled/trashed record
 | Validation | Tests cover source/evidence checks, five-category rules, automatic/pending assignments, human override, batch isolation, stop races, trash/restore/purge, pagination and bilingual UI behavior. |
 | Quality limits | Confidence/similarity thresholds are operational rules, not calibrated accuracy guarantees. Unknown phrasing, sarcasm and unsupported warranty/after-sales expressions can still need human review. |
 
+Chinese keyword fallback filters clear positive clauses and negated defects in `chinese.py`;
+mixed reviews still retain complaint matches. This remains a limited rule-based fallback.
+
 ### Code map
 
 | Area | Files |
@@ -136,7 +140,7 @@ each category lane loads additional entries separately. Cancelled/trashed record
 | Import and lifecycle | `services/api/app/ingestion.py`, `batches.py` |
 | Catalog and board | `services/api/app/catalog.py` |
 | Worker | `services/worker/app/main.py`, `jobs.py`, `analysis.py`, `policy.py` |
-| Extraction/grouping | `services/ai/app/llm.py`, `main.py`, `english.py`, `grouping.py` |
+| Extraction/grouping | `services/ai/app/llm.py`, `main.py`, `chinese.py`, `english.py`, `grouping.py` |
 | Category policy | `services/common/classification.py`, `categories.py` |
 | Human decisions | `services/api/app/reviews/` |
 | Frontend | `frontend/scope-filter.js`, `scope-pages.js`, `batch-actions.js`, existing review modules |
@@ -159,6 +163,7 @@ ReviewLens 导入商品评论、提取具体问题，在各批次内归组，再
 `comments` 保存评论在一次上传中的记录。平台、店铺、商品和来源评论编号可以识别来源，但唯一性还包括
 `batch_id`。再次上传同一来源，会建立属于新批次的评论记录和分析任务；B 批次不会覆盖 A 的正文、决定或结果。
 同批次重复来源共用一条记录，正文变化保留版本。相同幂等编号和内容的请求重试返回已有批次，不重复导入。
+浏览器收到明确上传结果后释放编号，后续主动上传使用新编号；网络结果未确认时重试仍复用原编号。
 
 批次拥有评论、问题组和校验记录；评论拥有版本、任务及分析记录；评论与问题组通过证据关联连接，人工操作另存历史。
 归组、人工移动、补充问题和合并／拆分均限定在同批次、同平台、同店铺、同商品内；人工纠错可以跨类别。
@@ -216,6 +221,8 @@ ReviewLens 导入商品评论、提取具体问题，在各批次内归组，再
 | 隐私 | Key 位于提供方认证请求头；评论自身可能含个人信息，尚未自动脱敏。 |
 | 验证 | 覆盖输入／证据校验、五类规则、自动与待确认归组、人工纠错、批次隔离、停止并发、回收／恢复／删除、分页及双语页面。 |
 | 质量边界 | 置信度和相似度阈值是运行规则，不等于已校准的准确率。未知表达、反讽及规则不支持的保修／售后表达仍可能需要人工核对。 |
+
+中文关键词备用分析通过 `chinese.py` 跳过明确好评及否定故障的分句，混合评论仍保留负面匹配；规则理解仍有边界。
 
 ### 代码位置
 

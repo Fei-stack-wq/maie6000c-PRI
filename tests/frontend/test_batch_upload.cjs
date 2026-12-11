@@ -8,7 +8,7 @@ const {File} = require('node:buffer');
 const source = fs.readFileSync(path.join(__dirname, '../../frontend/batch-upload.js'), 'utf8');
 function client(storage = new Map()) {
   const context = {window: {}, crypto: webcrypto, TextDecoder, TextEncoder,
-    sessionStorage: {getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v)}};
+    sessionStorage: {getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k)}};
   vm.runInNewContext(source, context);
   return context.window.BatchUpload;
 }
@@ -41,4 +41,26 @@ test('restricted session storage still allows stable retries within the page', a
   const api = client({get() { throw Error(); }, set() { throw Error(); }});
   const file = new File(['body'], 'x.csv');
   assert.equal((await api.prepare(file, 'demo')).idempotency_key, (await api.prepare(file, 'demo')).idempotency_key);
+});
+
+
+test('confirmed upload releases its key; a deliberate repeat is new but retries stay stable', async () => {
+  const storage = new Map(), api = client(storage);
+  const file = new File(['shop_id,product_id,body\ns,p,拉链坏了'], 'repeat.csv');
+  const first = await api.prepare(file, 'demo');
+  assert.equal((await client(storage).prepare(file, 'demo')).idempotency_key, first.idempotency_key);
+  api.complete(first);
+  const next = await client(storage).prepare(file, 'demo');
+  assert.notEqual(next.idempotency_key, first.idempotency_key);
+  assert.equal((await client(storage).prepare(file, 'demo')).idempotency_key, next.idempotency_key);
+  api.complete(first); // A late acknowledgement must not clear the newer request.
+  assert.equal((await client(storage).prepare(file, 'demo')).idempotency_key, next.idempotency_key);
+});
+
+test('confirmed upload can be repeated when session storage is unavailable', async () => {
+  const api = client({get() { throw Error(); }, set() { throw Error(); }, delete() { throw Error(); }});
+  const file = new File(['shop_id,product_id,body\ns,p,拉链坏了'], 'repeat.csv');
+  const first = await api.prepare(file, 'demo');
+  api.complete(first);
+  assert.notEqual((await api.prepare(file, 'demo')).idempotency_key, first.idempotency_key);
 });

@@ -106,12 +106,17 @@
       const form = event.currentTarget, feedback = $('#batch-upload-feedback');
       uploading = true; form.inert = true; root.setAttribute('aria-busy', 'true');
       feedback.textContent = I18n.t('正在读取文件并提交，请稍候…');
+      let payload;
       try {
-        const payload = await BatchUpload.prepare($('#batch-file').files[0], $('#batch-platform').value);
+        payload = await BatchUpload.prepare($('#batch-file').files[0], $('#batch-platform').value);
         if (!root.isConnected) return;
         const data = await ReviewAPI.request('/review-batches', payload);
+        BatchUpload.complete(payload);
         if (root.isConnected) window.location.hash = ProductRoutes.href('batches', data.batch_id, values);
       } catch (error) {
+        if (payload && error.detail?.code === 'batch_rejected' && error.detail.batch_id) {
+          BatchUpload.complete(payload);
+        }
         if (!root.isConnected) return;
         if (error.detail?.code === 'batch_rejected' && error.detail.batch_id) {
           window.location.hash = ProductRoutes.href('batches', error.detail.batch_id, values);

@@ -40,6 +40,7 @@ instead cancels unfinished records in one batch and keeps other batches running.
 
 Each deliberate upload has independent snapshots/jobs, even if the source IDs or file are unchanged.
 The same upload request's idempotency key protects network retries from creating another batch.
+After a confirmed upload result, the next intentional upload uses a fresh key, including after stop/trash.
 Do not remove the PostgreSQL volume when updating the application.
 
 ### Model and identity configuration
@@ -59,8 +60,8 @@ Local demo identity writes real data. For named local accounts, use session mode
 Create accounts interactively, without putting passwords in command arguments:
 
 ```bash
-docker compose exec -it api python -m services.api.app.auth.manage create reviewer1 --role reviewer
-docker compose exec -it api python -m services.api.app.auth.manage create viewer1 --role viewer
+docker compose -p maie6000c-pri -f compose.yaml exec -it api python -m services.api.app.auth.manage create reviewer1 --role reviewer
+docker compose -p maie6000c-pri -f compose.yaml exec -it api python -m services.api.app.auth.manage create viewer1 --role viewer
 ```
 
 Reviewers can upload and change data; viewers can read. Account changes revoke existing sessions.
@@ -71,10 +72,10 @@ not a per-store authorization system.
 
 | Check | Command / location |
 | --- | --- |
-| Services/logs | Docker Desktop, or `docker compose ps` and `docker compose logs --tail 100 api worker ai` |
+| Services/logs | Docker Desktop, or `docker compose -p maie6000c-pri -f compose.yaml ps` and `docker compose -p maie6000c-pri -f compose.yaml logs --tail 100 api worker ai` |
 | Health | API/AI `/health/live` and `/health/ready` |
 | Metrics | API/AI `/metrics`; Worker port 8200 inside the network |
-| Real grouping backend | `docker compose exec ai python -m scripts.probe_grouping_backend` |
+| Real grouping backend | `docker compose -p maie6000c-pri -f compose.yaml exec ai python -m scripts.probe_grouping_backend` |
 | Python tests | Python 3.11: `pip install -e ".[dev]"`, then `python -m pytest -q tests/unit tests/integration` |
 | PostgreSQL concurrency | Set `WORKER_TEST_DATABASE_URL` to an isolated database whose name ends in `_test` |
 | Frontend | Node 22+: `node --test tests/frontend/*.cjs` |
@@ -127,6 +128,7 @@ database and retains its original controls. `/ui/legacy/` and `/ui/previous/` ar
 6. 移到回收站用于隐藏，恢复带回原有内容，永久删除仅清除该批次。恢复不会重启取消任务，永久删除不能撤销。
 
 每次主动上传都保存独立正文和任务，即使来源编号或文件相同。相同请求的幂等编号用于避免网络重试重复建批次。
+收到明确上传结果后，下次主动上传会使用新编号，原批次已停止或回收时也一样。
 更新应用时不要删除 PostgreSQL 数据卷。
 
 ### 模型与身份配置
@@ -144,8 +146,8 @@ MiniLM 归组在本地运行，不需要额外提供方 Key。
 HTTPS 部署使用安全 Cookie。交互式创建账号，不把密码放入命令参数：
 
 ```bash
-docker compose exec -it api python -m services.api.app.auth.manage create reviewer1 --role reviewer
-docker compose exec -it api python -m services.api.app.auth.manage create viewer1 --role viewer
+docker compose -p maie6000c-pri -f compose.yaml exec -it api python -m services.api.app.auth.manage create reviewer1 --role reviewer
+docker compose -p maie6000c-pri -f compose.yaml exec -it api python -m services.api.app.auth.manage create viewer1 --role viewer
 ```
 
 复核员可上传和修改，只读成员只能查看。账号变更会撤销已有会话；业务请求使用同源、会话和 CSRF 检查。
@@ -155,10 +157,10 @@ docker compose exec -it api python -m services.api.app.auth.manage create viewer
 
 | 检查 | 命令／位置 |
 | --- | --- |
-| 服务和日志 | Docker Desktop，或 `docker compose ps`、`docker compose logs --tail 100 api worker ai` |
+| 服务和日志 | Docker Desktop，或 `docker compose -p maie6000c-pri -f compose.yaml ps`、`docker compose -p maie6000c-pri -f compose.yaml logs --tail 100 api worker ai` |
 | 健康状态 | API／AI 的 `/health/live`、`/health/ready` |
 | 指标 | API／AI 的 `/metrics`；Worker 使用网络内部的 8200 端口 |
-| 真实归组后端 | `docker compose exec ai python -m scripts.probe_grouping_backend` |
+| 真实归组后端 | `docker compose -p maie6000c-pri -f compose.yaml exec ai python -m scripts.probe_grouping_backend` |
 | Python 测试 | Python 3.11：`pip install -e ".[dev]"` 后运行 `python -m pytest -q tests/unit tests/integration` |
 | PostgreSQL 并发 | `WORKER_TEST_DATABASE_URL` 指向独立且名称以 `_test` 结尾的数据库 |
 | 前端 | Node 22+：`node --test tests/frontend/*.cjs` |

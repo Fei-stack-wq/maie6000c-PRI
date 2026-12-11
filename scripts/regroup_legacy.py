@@ -6,7 +6,30 @@ Human decisions and groups with human audit history are left untouched.
 from sqlalchemy import select
 
 from services.common.classification import facets, normalized_category
-from services.common.models import AnalysisRun, CommentIssue, IngestionBatch, Issue, IssueAction
+from services.common.models import (
+    AnalysisRun, CommentIssue, IngestionBatch, Issue, IssueAction, utcnow,
+)
+
+
+def _move_suggestion(db, link, target):
+    existing = db.scalar(select(CommentIssue).where(
+        CommentIssue.comment_id == link.comment_id, CommentIssue.issue_id == target.id))
+    if existing is None:
+        link.issue_id = target.id
+    else:
+        # The unique membership includes archived rows. Keep both histories,
+        # reusing an untouched archived AI suggestion when necessary.
+        if (existing.superseded_at is not None and existing.origin == "ai"
+                and existing.status == "suggested" and not existing.decided_by
+                and not existing.decided_at):
+            for name in ("evidence_text", "evidence_start", "evidence_end",
+                         "evidence_verified", "evidence_body_hash", "similarity",
+                         "analysis_run_id", "comment_version", "auto_confirmed"):
+                setattr(existing, name, getattr(link, name))
+            existing.superseded_at = None
+            existing.review_version += 1
+        link.superseded_at = utcnow()
+    link.review_version += 1
 
 
 def repair(db, batch_id=None):
@@ -109,8 +132,7 @@ def repair(db, batch_id=None):
                 targets[key] = target
             for link, _ in rows:
                 if link.issue_id != target.id:
-                    link.issue_id = target.id
-                    link.review_version += 1
+                    _move_suggestion(db, link, target)
                     changed += 1
         if not used_original:
             target = targets[

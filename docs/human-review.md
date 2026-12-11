@@ -45,7 +45,9 @@ invalidate a previous batch's accepted evidence. If a stored occurrence is corre
 internal maintenance process, its revision/evidence checks still detect the change and require rechecking.
 
 Stopping a batch keeps completed analyses and cancels the rest. Trashing hides that batch;
-restoring preserves its history without resuming work. Permanent deletion removes that batch's
+restoring preserves its history without resuming work. Hidden cancelled members do not cause false
+conflicts in valid issue follow-up or split operations; stale version checks remain in force.
+Permanent deletion removes that batch's
 review/audit content too, so use it only when those records are no longer needed.
 
 Old imports may have missing batch occurrences due to the former global deduplication rule.
@@ -97,6 +99,7 @@ Use a separate test database for deletion and stop checks.
 如果通过内部维护修正某个已保存记录，原有版本及证据检查仍能识别变化，并要求重新核对。
 
 停止保留完成结果并取消其余任务；回收站隐藏该批次，恢复保留历史但不继续任务。
+隐藏的已取消关联不会让有效的问题跟进、拆分误报冲突；过期版本检查仍然生效。
 永久删除还会清除该批次的复核和审计内容，仅在不再需要这些记录时使用。
 
 旧版全局去重造成缺失的历史批次记录会被标明，不使用较新的正文冒充历史。
