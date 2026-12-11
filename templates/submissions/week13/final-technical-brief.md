@@ -162,9 +162,7 @@ Platform adapters, manual failed-job replay and higher-scale queue design should
 
 ## 8. AI Use Statement
 
-ChatGPT and Codex assisted with code scaffolding, implementation support, tests and documentation. For this brief, Codex inspected the repository, retrieved baseline CI results, audited evaluation files, ran the isolated rule-extraction example, and drafted and revised the text. The product's hosted extractor and MiniLM grouping model are separate from these development tools.
-
-Claims were checked against versioned code, CI logs and committed records. This process corrected stale submission-status assumptions, separated historical model scores from current runtime claims, and identified source-review overlap and incomplete second annotation. We excluded unsupported interpretations such as “all tests passing means no defects” and “the grouping score is overall AI accuracy.” Full deployment, live-provider inference and MiniLM scoring were not repeated for this report. The recorded checks were AI-assisted and do not imply that every team member independently performed them.
+ChatGPT and Codex assisted with code scaffolding, implementation support, tests and documentation. For this brief, Codex inspected the repository, retrieved baseline CI results, audited evaluation files, ran the isolated rule-extraction example, and revised the text. The product's hosted extractor and MiniLM grouping model are separate from these development tools.
 
 [ci]: https://github.com/Fei-stack-wq/maie6000c-PRI/actions/runs/46011303439/job/140547198448
 [architecture]: ../../../docs/architecture.md
